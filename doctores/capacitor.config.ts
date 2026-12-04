@@ -8,11 +8,10 @@ import { resolverUrlPanel, rutaDeRespaldo, urlDeInicio } from './url-panel.cjs';
 //
 // www/ solo trae la pantalla de respaldo "Sin conexión" (server.errorPath).
 //
-// 🚨 PENDIENTE QUE NO ES DE ESTE PROYECTO: hoy el front (pages.dev) y la API (railway.app) viven
-// en sitios distintos, así que la cookie que renueva la sesión es de terceros. En Android se
-// permite a mano (MainActivity). En iPhone el WebView la bloquea igual que Safari: hasta que el
-// front y la API compartan dominio (p. ej. pulso.<dominio> y api.pulso.<dominio>), la sesión en
-// iPhone dura 15 minutos. Ver README.
+// Desde el 4-dic-2026 el front (app.pulsoapp.com.mx) y la API (api.pulsoapp.com.mx) comparten
+// dominio: la cookie que renueva la sesión ya es propia, también en iPhone. Falta comprobarlo en
+// un iPhone real. MainActivity sigue permitiendo cookies de terceros en Android; ya no hace falta
+// y no estorba. Ver README.
 const urlPanel = resolverUrlPanel(process.env.PULSO_URL_PANEL);
 const hostPanel = new URL(urlPanel).host;
 
