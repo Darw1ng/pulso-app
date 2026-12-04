@@ -14,11 +14,11 @@ import com.getcapacitor.BridgeActivity;
  * <ul>
  *   <li>El botón Atrás: sin esto Android cerraría la app al primer Atrás. Regresa en el historial
  *       de Pulso y en la raíz sale (ver {@link NavegacionAtras}).</li>
- *   <li>La cookie de la sesión: el front (pages.dev) y la API (railway.app) viven hoy en sitios
- *       distintos, así que la cookie HttpOnly que renueva la sesión es "de terceros" y el WebView
- *       de Android las rechaza por defecto. Sin permitirlas, la sesión duraría los 15 minutos del
- *       access y se perdería al reabrir la app. Cuando el front y la API compartan dominio esto
- *       deja de hacer falta (y no estorba).</li>
+ *   <li>La cookie de la sesión: cuando el front (pages.dev) y la API (railway.app) vivían en
+ *       sitios distintos, la cookie HttpOnly que renueva la sesión era "de terceros" y el WebView
+ *       de Android las rechaza por defecto; sin permitirlas la sesión duraba los 15 minutos del
+ *       access. Desde el 4-dic-2026 comparten dominio (app. y api.pulsoapp.com.mx): esto ya no
+ *       hace falta, y no estorba.</li>
  * </ul>
  */
 public class MainActivity extends BridgeActivity {

@@ -5,7 +5,7 @@ import { resolverUrlPanel, rutaDeRespaldo, urlDeInicio } from '../url-panel.cjs'
 
 test('sin PULSO_URL_PANEL usa el frontend de producción', () => {
   for (const vacio of [undefined, '', '   ']) {
-    assert.equal(resolverUrlPanel(vacio), 'https://pulso-sitirt.pages.dev/');
+    assert.equal(resolverUrlPanel(vacio), 'https://app.pulsoapp.com.mx/');
   }
 });
 
@@ -29,13 +29,13 @@ test('rechaza lo que no debe armarse en una app', () => {
 });
 
 test('la app entra por el login, no por la portada de venta', () => {
-  assert.equal(urlDeInicio('https://pulso-sitirt.pages.dev/'), 'https://pulso-sitirt.pages.dev/login');
+  assert.equal(urlDeInicio('https://app.pulsoapp.com.mx/'), 'https://app.pulsoapp.com.mx/login');
 });
 
 test('la pantalla de respaldo recibe el destino en ?panel=', () => {
   assert.equal(
-    rutaDeRespaldo('https://pulso-sitirt.pages.dev/'),
-    'index.html?panel=https%3A%2F%2Fpulso-sitirt.pages.dev%2Flogin',
+    rutaDeRespaldo('https://app.pulsoapp.com.mx/'),
+    'index.html?panel=https%3A%2F%2Fapp.pulsoapp.com.mx%2Flogin',
   );
 });
 

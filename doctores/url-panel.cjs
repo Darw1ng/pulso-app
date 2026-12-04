@@ -3,10 +3,10 @@
 // La URL de Pulso que abre la app. Vive aparte (CommonJS sin dependencias) para que la use
 // capacitor.config.ts al armar y la pruebe `node --test` sin compilar nada.
 //
-// Por defecto es el frontend de producción en Cloudflare Pages. Con dominio propio se arma con
-// PULSO_URL_PANEL=https://app.ejemplo.mx
+// Por defecto es el frontend de producción (app.pulsoapp.com.mx, desde el 4-dic-2026). Para otro
+// dominio se arma con PULSO_URL_PANEL=https://app.ejemplo.mx
 
-const URL_PANEL_POR_DEFECTO = 'https://pulso-sitirt.pages.dev';
+const URL_PANEL_POR_DEFECTO = 'https://app.pulsoapp.com.mx';
 
 // La app entra por el LOGIN, no por la portada: la portada es la página de venta (planes y
 // precios) y eso no debe ser lo primero que ve una app de tienda. Con sesión viva, /login manda
@@ -19,7 +19,7 @@ const RUTA_DE_INICIO = '/login';
  * debe armarse.
  *
  * @param {string | undefined} valor lo que traiga PULSO_URL_PANEL (vacío o undefined = producción)
- * @returns {string} el origen con `/` final, p. ej. "https://pulso-sitirt.pages.dev/"
+ * @returns {string} el origen con `/` final, p. ej. "https://app.pulsoapp.com.mx/"
  */
 function resolverUrlPanel(valor) {
   const crudo = (valor ?? '').trim() || URL_PANEL_POR_DEFECTO;

@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PULSO_URL_PANEL: ${{ vars.PULSO_URL_PANEL || 'https://pulso-sitirt.pages.dev' }}
+  PULSO_URL_PANEL: ${{ vars.PULSO_URL_PANEL || 'https://app.pulsoapp.com.mx' }}
 
 jobs:
   subir:

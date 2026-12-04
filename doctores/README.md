@@ -9,7 +9,7 @@ otro proyecto (`../pacientes`, todavía sin empezar: hoy el paciente no tiene cu
 
 ## Cómo funciona
 
-- **Entra por el login**, no por la portada: `https://pulso-sitirt.pages.dev/login`. Con sesión
+- **Entra por el login**, no por la portada: `https://app.pulsoapp.com.mx/login`. Con sesión
   viva el login manda solo a Inicio. Para otro dominio: `PULSO_URL_PANEL=https://…` al armar.
 - **Mismo origen que el navegador.** Las ligas que el front arma con `window.location.origin`
   (reserva en línea, invitaciones) salen igual que en la web, y cada despliegue del front llega
@@ -66,15 +66,13 @@ corrida).
 
 ## Lo que falta antes de publicar
 
-**Bloquea iPhone (y hoy también afecta a Safari en la web):**
+**iPhone (y Safari en la web):**
 
-- **Mismo dominio para el front y la API.** Hoy el front está en `pages.dev` y la API en
-  `railway.app`: la cookie que renueva la sesión es de terceros. En Android se permite a mano
-  (`MainActivity.java`); en iPhone el WebView la bloquea igual que Safari y la sesión dura 15
-  minutos. Se arregla con dos registros de DNS propios de Pulso (por ejemplo `pulso.<dominio>` →
-  Cloudflare Pages y `api.pulso.<dominio>` → Railway) más las variables que dependen del dominio
-  (`VITE_API_BASE`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL`, hosts permitidos, URIs de
-  Google). No requiere cambios de código.
+- **Mismo dominio para el front y la API: hecho el 4-dic-2026.** El front vive en
+  `app.pulsoapp.com.mx` (Cloudflare Pages) y la API en `api.pulsoapp.com.mx` (Railway), así que
+  la cookie que renueva la sesión ya es propia y el WebView de iPhone no la bloquea. **Falta
+  comprobarlo en un iPhone real** (que la sesión siga viva pasados 15 minutos y al reabrir la
+  app). `MainActivity.java` sigue permitiendo cookies de terceros en Android; ya no hace falta.
 
 **Del frontend de Pulso (carril front):**
 

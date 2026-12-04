@@ -8,9 +8,9 @@ import org.junit.Test;
 
 public class NavegacionAtrasTest {
 
-    private static final String PANEL = "https://pulso-sitirt.pages.dev/login";
+    private static final String PANEL = "https://app.pulsoapp.com.mx/login";
     private static final String RESPALDO =
-        "https://localhost/index.html?panel=https%3A%2F%2Fpulso-sitirt.pages.dev%2Flogin";
+        "https://localhost/index.html?panel=https%3A%2F%2Fapp.pulsoapp.com.mx%2Flogin";
 
     @Test
     public void conHistorialRegresaEnElPanel() {
