@@ -95,13 +95,14 @@ jobs:
           VERSION=()
           if [ -n "$PULSO_VERSION" ]; then VERSION=(MARKETING_VERSION="$PULSO_VERSION"); fi
 
+          # El archivo se firma ad hoc (con sus entitlements): un perfil de DESARROLLO de Mac exige
+          # una Mac registrada en la cuenta. La firma de verdad (Mac App Store) la pone la exportación.
           xcodebuild archive \
             -workspace App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=macOS,variant=Mac Catalyst' \
             -archivePath "$RUNNER_TEMP/PulsoMac.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="$BUILD" "${VERSION[@]}" \
-            "${AUTH[@]}" | tail -n 80
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER= \
+            CURRENT_PROJECT_VERSION="$BUILD" "${VERSION[@]}" | tail -n 80
 
           app="$RUNNER_TEMP/PulsoMac.xcarchive/Products/Applications/App.app"
           v() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist" 2>/dev/null; }
