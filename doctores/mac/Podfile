@@ -1,0 +1,27 @@
+# Pulso para Mac (Mac Catalyst). Lo usa SOLO el workflow «Mac → App Store Connect», en la Mac de
+# GitHub: el proyecto de iPhone usa Swift Package Manager, pero el Capacitor que llega por SPM viene
+# precompilado solo para iPhone. Con CocoaPods Capacitor se compila desde node_modules y sí sale
+# para Mac. `preparar.rb` quita los paquetes SPM del proyecto antes de `pod install`.
+require_relative '../../node_modules/@capacitor/ios/scripts/pods_helpers'
+
+platform :ios, '15.0'
+use_frameworks!
+install! 'cocoapods', :disable_input_output_paths => true
+
+target 'App' do
+  pod 'Capacitor', :path => '../../node_modules/@capacitor/ios'
+  pod 'CapacitorCordova', :path => '../../node_modules/@capacitor/ios'
+  pod 'CapgoCapacitorSocialLogin', :path => '../../node_modules/@capgo/capacitor-social-login'
+end
+
+post_install do |installer|
+  assertDeploymentTarget(installer)
+  installer.pods_project.targets.each do |t|
+    t.build_configurations.each do |c|
+      c.build_settings['SUPPORTS_MACCATALYST'] = 'YES'
+      c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      # Los bundles de recursos (p. ej. el de GoogleSignIn) no se firman por su cuenta: los firma la app.
+      c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO' if t.respond_to?(:product_type) && t.product_type == 'com.apple.product-type.bundle'
+    end
+  end
+end
