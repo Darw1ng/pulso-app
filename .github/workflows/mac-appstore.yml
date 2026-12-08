@@ -1,0 +1,132 @@
+name: Mac → App Store Connect
+
+# Pulso para Mac (Mac Catalyst): el mismo panel que la app de iPhone, como app de la Mac App Store,
+# con el mismo identificador (mx.sitirt.pulso, compra universal). El proyecto de iPhone NO cambia:
+# en la Mac de GitHub `doctores/mac/preparar.rb` lo pasa a CocoaPods (el Capacitor de SPM viene
+# precompilado solo para iPhone) y le prende Mac Catalyst. Se corre a mano:
+#   gh workflow run mac-appstore.yml
+# Mismos cuatro secretos que «iPhone → TestFlight».
+on:
+  # Mientras se arma (rama app/mac-catalyst), cada push la prueba. Se quita al mergear.
+  push:
+    branches: ['app/mac-catalyst']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión visible (vacío = la del proyecto, hoy 1.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-appstore
+  cancel-in-progress: false
+
+env:
+  PULSO_URL_PANEL: ${{ vars.PULSO_URL_PANEL || 'https://app.pulsoapp.com.mx' }}
+
+jobs:
+  subir:
+    name: Firmar y subir la app de Mac
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      # Los builds de Mac llevan su propio contador (100 + corrida) para no chocar con los de iPhone.
+      PULSO_BUILD: ${{ github.run_number }}
+      PULSO_VERSION: ${{ inputs.version }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: doctores
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: doctores/package-lock.json
+
+      - run: xcodebuild -version && pod --version
+      - run: npm ci
+      - run: npm test
+      - run: npx cap sync ios
+
+      - name: Pasar el proyecto a Mac Catalyst (solo en esta Mac)
+        working-directory: doctores/ios/App
+        run: |
+          ruby ../../mac/preparar.rb
+          pod install --repo-update
+          git -C "$GITHUB_WORKSPACE" status --short
+
+      - name: Están los cuatro secretos de Apple
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KEY_ID ISSUER KEY; do
+            [ -n "${!v}" ] || { echo "::error::falta un secreto de Apple ($v)"; exit 1; }
+          done
+
+      - name: Archivar firmado y subir a App Store Connect
+        working-directory: doctores/ios/App
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          umask 077
+          BUILD=$((100 + PULSO_BUILD))
+          KEY_PATH="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          trap 'rm -f "$KEY_PATH"' EXIT
+          printf '%s' "$KEY" > "$KEY_PATH"
+          AUTH=(-allowProvisioningUpdates
+                -authenticationKeyPath "$KEY_PATH"
+                -authenticationKeyID "$KEY_ID"
+                -authenticationKeyIssuerID "$ISSUER")
+          VERSION=()
+          if [ -n "$PULSO_VERSION" ]; then VERSION=(MARKETING_VERSION="$PULSO_VERSION"); fi
+
+          xcodebuild archive \
+            -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=macOS,variant=Mac Catalyst' \
+            -archivePath "$RUNNER_TEMP/PulsoMac.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD" "${VERSION[@]}" \
+            "${AUTH[@]}" | tail -n 80
+
+          app="$RUNNER_TEMP/PulsoMac.xcarchive/Products/Applications/App.app"
+          v() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist" 2>/dev/null; }
+          printf 'id=%s versión=%s build=%s\n' "$(v CFBundleIdentifier)" "$(v CFBundleShortVersionString)" "$(v CFBundleVersion)"
+          [ "$(v CFBundleIdentifier)" = mx.sitirt.pulso ] || { echo "::error::bundle id inesperado"; exit 1; }
+          codesign -d --entitlements - "$app" 2>/dev/null | grep -q app-sandbox || { echo "::error::la app de Mac salió sin sandbox"; exit 1; }
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/PulsoMac.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}"
+
+          echo "::notice::Listo: Pulso para Mac $(v CFBundleShortVersionString) ($BUILD) se subió a App Store Connect."

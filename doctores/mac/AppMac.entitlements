@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Pulso para Mac (Mac Catalyst, 7-dic-2026). La Mac App Store exige el sandbox; dentro de él
+	     la app solo puede lo que se declara aquí:
+	     - red de salida: el panel vive en app.pulsoapp.com.mx;
+	     - archivos que la persona elige: subir estudios e imágenes, guardar recetas en PDF.
+	     Iniciar sesión con Apple, igual que en iPhone (ios/App/App/App.entitlements). -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.downloads.read-write</key>
+	<true/>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+</dict>
+</plist>
