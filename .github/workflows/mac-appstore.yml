@@ -7,9 +7,6 @@ name: Mac → App Store Connect
 #   gh workflow run mac-appstore.yml
 # Mismos cuatro secretos que «iPhone → TestFlight».
 on:
-  # Mientras se arma (rama app/mac-catalyst), cada push la prueba. Se quita al mergear.
-  push:
-    branches: ['app/mac-catalyst']
   workflow_dispatch:
     inputs:
       version:
