@@ -83,11 +83,12 @@ jobs:
           KEY: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -o pipefail
-          umask 077
           BUILD=$((100 + PULSO_BUILD))
           KEY_PATH="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
           trap 'rm -f "$KEY_PATH"' EXIT
-          printf '%s' "$KEY" > "$KEY_PATH"
+          # umask cerrado SOLO para la llave: si se deja para todo el paso, la app sale con archivos
+          # que solo lee su dueño y App Store Connect la rechaza ("only readable by the root user").
+          ( umask 077; printf '%s' "$KEY" > "$KEY_PATH" )
           AUTH=(-allowProvisioningUpdates
                 -authenticationKeyPath "$KEY_PATH"
                 -authenticationKeyID "$KEY_ID"
@@ -104,7 +105,7 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER= \
             CURRENT_PROJECT_VERSION="$BUILD" "${VERSION[@]}" | tail -n 80
 
-          app="$RUNNER_TEMP/PulsoMac.xcarchive/Products/Applications/App.app"
+          app="$RUNNER_TEMP/PulsoMac.xcarchive/Products/Applications/Pulso.app"
           v() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist" 2>/dev/null; }
           printf 'id=%s versión=%s build=%s\n' "$(v CFBundleIdentifier)" "$(v CFBundleShortVersionString)" "$(v CFBundleVersion)"
           [ "$(v CFBundleIdentifier)" = mx.sitirt.pulso ] || { echo "::error::bundle id inesperado"; exit 1; }

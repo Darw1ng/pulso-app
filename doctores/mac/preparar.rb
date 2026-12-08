@@ -22,6 +22,10 @@ app.build_configurations.each do |c|
   s['DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER'] = 'NO'
   s['TARGETED_DEVICE_FAMILY'] = '1,2'
   s['CODE_SIGN_ENTITLEMENTS'] = 'App/AppMac.entitlements'
+  # En Mac el nombre del .app es el que se ve en Aplicaciones: «Pulso.app», no «App.app». El módulo
+  # se queda en App porque los storyboards lo nombran (customModule="App").
+  s['PRODUCT_NAME'] = 'Pulso'
+  s['PRODUCT_MODULE_NAME'] = 'App'
 end
 proyecto.save
 
